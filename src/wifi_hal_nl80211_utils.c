@@ -2413,7 +2413,7 @@ wifi_radio_info_t *get_radio_by_rdk_index(wifi_radio_index_t index)
 }
 
 // Hotspot secure vaps use their own radio payload; other vaps fall back to radio 0
-const wifi_radio_interworking_t *get_vap_interworking_payload(const wifi_vap_info_t *vap)
+const wifi_interworking_t *get_vap_interworking_payload(const wifi_vap_info_t *vap)
 {
     const wifi_radio_info_t *radio;
     wifi_radio_index_t radio_index = 0;
@@ -2423,6 +2423,15 @@ const wifi_radio_interworking_t *get_vap_interworking_payload(const wifi_vap_inf
     }
     radio = get_radio_by_rdk_index(radio_index);
     return (radio != NULL) ? &radio->interworking_payload : NULL;
+}
+
+// Interworking element of the radio the vap maps to; all zero if there is no such radio
+const wifi_InterworkingElement_t *get_vap_interworking_element(const wifi_vap_info_t *vap)
+{
+    static const wifi_InterworkingElement_t def_element;
+    const wifi_interworking_t *payload = get_vap_interworking_payload(vap);
+
+    return (payload != NULL) ? &payload->interworking : &def_element;
 }
 
 #if defined(FEATURE_HOSTAP_MGMT_FRAME_CTRL)

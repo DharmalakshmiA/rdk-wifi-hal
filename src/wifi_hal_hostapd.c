@@ -1410,38 +1410,39 @@ int update_hostap_bss(wifi_interface_info_t *interface)
     wifi_hal_dbg_print("%s:%d:min_adv_mcs is %d  and ifacename is %s\n", __func__, __LINE__, conf->min_adv_mcs, conf->iface);
 #endif /* !QCOM_ATH12K_PORT && HOSTAPD_VERSION >= 210 */
     /* IEEE 802.11u - Interworking */
-    conf->interworking = vap->u.bss_info.interworking.interworkingEnabled;
+    const wifi_InterworkingElement_t *iw_elem = get_vap_interworking_element(vap);
+    conf->interworking = iw_elem->interworkingEnabled;
     //access_network_type
-    conf->access_network_type = vap->u.bss_info.interworking.accessNetworkType;
+    conf->access_network_type = iw_elem->accessNetworkType;
     if (conf->access_network_type < 0 || conf->access_network_type > 15) {
         wifi_hal_error_print("%s:%d:Invalid access network setting in VAP setting : %d\n", __func__, __LINE__, conf->access_network_type);
         return RETURN_ERR;
     }
 
     //internet
-    conf->internet = vap->u.bss_info.interworking.internetAvailable;
+    conf->internet = iw_elem->internetAvailable;
     //asra
-    conf->asra = vap->u.bss_info.interworking.asra;
+    conf->asra = iw_elem->asra;
     //esr
-    conf->esr = vap->u.bss_info.interworking.esr;
+    conf->esr = iw_elem->esr;
     //uesa
-    conf->uesa = vap->u.bss_info.interworking.uesa;
+    conf->uesa = iw_elem->uesa;
     //venue_group
-    conf->venue_group = vap->u.bss_info.interworking.venueGroup;
+    conf->venue_group = iw_elem->venueGroup;
     //venue_type
-    conf->venue_type = vap->u.bss_info.interworking.venueType;
-    conf->venue_info_set = vap->u.bss_info.interworking.venueOptionPresent;
+    conf->venue_type = iw_elem->venueType;
+    conf->venue_info_set = iw_elem->venueOptionPresent;
     
     //hessid
 
-    to_mac_bytes((vap->u.bss_info.interworking.hessid), conf->hessid);
+    to_mac_bytes((iw_elem->hessid), conf->hessid);
     wifi_hal_dbg_print(" %s: %s 802.11u - NEW IW_En=%d access_network_type=%d conf->[venue_info_set=%d venue_group=%d venue_type=%d hessid="MACF"]\n",
                 __func__, interface->name, conf->interworking, conf->access_network_type,
                 conf->venue_info_set, conf->venue_group, conf->venue_type, MAC_TO_MACF(conf->hessid));
     hostapd_set_security_params(conf, 1);
-    const wifi_radio_interworking_t *iw_payload = get_vap_interworking_payload(vap);
+    const wifi_interworking_t *iw_payload = get_vap_interworking_payload(vap);
     wifi_hal_dbg_print("%s:%d: vap:%s interworkingEnabled:%d payload:%s passpoint.enable:%d\n", __func__, __LINE__, vap->vap_name,
-        vap->u.bss_info.interworking.interworkingEnabled, (iw_payload != NULL) ? "set" : "NULL",
+        iw_elem->interworkingEnabled, (iw_payload != NULL) ? "set" : "NULL",
         (iw_payload != NULL) ? iw_payload->passpoint.enable : -1);
     if ((iw_payload != NULL) && iw_payload->passpoint.enable) {
         wifi_hal_dbg_print("gafDisable %d,p2pDisable %d l2tfi %d\n",iw_payload->passpoint.gafDisable,iw_payload->passpoint.p2pDisable,iw_payload->passpoint.l2tif);

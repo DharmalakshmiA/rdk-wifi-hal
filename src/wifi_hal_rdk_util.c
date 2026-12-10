@@ -441,20 +441,21 @@ int validate_wifi_interface_vap_info_params(wifi_vap_info_t *vap_info, char *msg
     }
 #endif
 
-    // interworking parameter values
-    if (bss_info->interworking.interworkingEnabled > 1) {
+    // interworking parameter values (held per radio)
+    const wifi_InterworkingElement_t *iw_elem = get_vap_interworking_element(vap_info);
+    if (iw_elem->interworkingEnabled > 1) {
         ret = RETURN_ERR;
-        snprintf(msg + strlen(msg), len - strlen(msg), " interworkingEnabled: %d", bss_info->interworking.interworkingEnabled);
+        snprintf(msg + strlen(msg), len - strlen(msg), " interworkingEnabled: %d", iw_elem->interworkingEnabled);
     }
     // accessNetworkType possible values are: 0 - Private network; 1 - Private network with guest access; 2 - Chargeable public network; 3 - Free public network; 4 - Personal device network; 5 - Emergency services only network; 6-13 - Reserved; 14 - Test or experimental; 15 - Wildcard
-    if (!((bss_info->interworking.accessNetworkType < 6) ||
-            ((bss_info->interworking.accessNetworkType > 13) && (bss_info->interworking.accessNetworkType < 16)))) {
+    if (!((iw_elem->accessNetworkType < 6) ||
+            ((iw_elem->accessNetworkType > 13) && (iw_elem->accessNetworkType < 16)))) {
         ret = RETURN_ERR;
-        snprintf(msg + strlen(msg), len - strlen(msg), " accessNetworkType: %d", bss_info->interworking.accessNetworkType);
+        snprintf(msg + strlen(msg), len - strlen(msg), " accessNetworkType: %d", iw_elem->accessNetworkType);
     }
-    if (bss_info->interworking.internetAvailable > 1) {
+    if (iw_elem->internetAvailable > 1) {
         ret = RETURN_ERR;
-        snprintf(msg + strlen(msg), len - strlen(msg), " internetAvailable: %d", bss_info->interworking.internetAvailable);
+        snprintf(msg + strlen(msg), len - strlen(msg), " internetAvailable: %d", iw_elem->internetAvailable);
     }
 
     // wps values

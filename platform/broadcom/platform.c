@@ -2886,13 +2886,13 @@ int platform_create_vap(wifi_radio_index_t r_index, wifi_vap_info_map_t *map)
             }
 
             prepare_param_name(param_name, interface_name, "_hessid");
-            set_string_nvram_param(param_name, map->vap_array[index].u.bss_info.interworking.hessid);
+            set_string_nvram_param(param_name, get_vap_interworking_element(&map->vap_array[index])->hessid);
 
             prepare_param_name(param_name, interface_name, "_venuegrp");
-            set_decimal_nvram_param(param_name, map->vap_array[index].u.bss_info.interworking.venueGroup);
+            set_decimal_nvram_param(param_name, get_vap_interworking_element(&map->vap_array[index])->venueGroup);
 
             prepare_param_name(param_name, interface_name, "_venuetype");
-            set_decimal_nvram_param(param_name, map->vap_array[index].u.bss_info.interworking.venueType);
+            set_decimal_nvram_param(param_name, get_vap_interworking_element(&map->vap_array[index])->venueType);
     
             prepare_param_name(param_name, interface_name, "_bcnprs_txpwr_offset");
             set_decimal_nvram_param(param_name, abs(map->vap_array[index].u.bss_info.mgmtPowerControl));
