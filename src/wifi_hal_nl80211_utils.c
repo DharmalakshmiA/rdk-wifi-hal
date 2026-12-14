@@ -2412,16 +2412,23 @@ wifi_radio_info_t *get_radio_by_rdk_index(wifi_radio_index_t index)
     return NULL;
 }
 
-// Hotspot secure vaps use their own radio payload; other vaps fall back to radio 0
-const wifi_interworking_t *get_vap_interworking_payload(const wifi_vap_info_t *vap)
+// Hotspot secure 5G (radio 1) and 6G (radio 2) vaps use the payload of their own radio; every other
+// vap, including hotspot secure 2G, uses the radio 0 payload (disabled by default)
+wifi_radio_info_t *get_vap_interworking_radio(const wifi_vap_info_t *vap)
 {
-    const wifi_radio_info_t *radio;
     wifi_radio_index_t radio_index = 0;
 
-    if (strncmp(vap->vap_name, "hotspot_secure", strlen("hotspot_secure")) == 0) {
+    if ((strncmp(vap->vap_name, "hotspot_secure_5g", strlen("hotspot_secure_5g")) == 0) ||
+        (strncmp(vap->vap_name, "hotspot_secure_6g", strlen("hotspot_secure_6g")) == 0)) {
         radio_index = vap->radio_index;
     }
-    radio = get_radio_by_rdk_index(radio_index);
+    return get_radio_by_rdk_index(radio_index);
+}
+
+const wifi_interworking_t *get_vap_interworking_payload(const wifi_vap_info_t *vap)
+{
+    const wifi_radio_info_t *radio = get_vap_interworking_radio(vap);
+
     return (radio != NULL) ? &radio->interworking_payload : NULL;
 }
 

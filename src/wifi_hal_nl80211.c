@@ -10463,6 +10463,7 @@ int nl80211_create_interface(wifi_radio_info_t *radio, wifi_vap_info_t *vap, wif
         wifi_hal_dbg_print("%s:%d:interface for vap index:%d already exists\n", __func__, __LINE__,
             vap->vap_index);
         memcpy(&intf->vap_info, vap, sizeof(wifi_vap_info_t));
+        intf->vap_info.interworking = NULL;
 #ifdef QCOM_ATH12K_PORT
         /* If the interface has a parent MLD, the parent was already brought up
      * in interface_info_handler (via nl80211_interface_enable(mld_name, true)).
@@ -10506,6 +10507,7 @@ int nl80211_create_interfaces(wifi_radio_info_t *radio, wifi_vap_info_map_t *map
                 __func__, __LINE__, vap->vap_index);
 
             memcpy(&interface->vap_info, vap, sizeof(wifi_vap_info_t));
+            interface->vap_info.interworking = NULL;
 #ifdef QCOM_ATH12K_PORT
             /* For MLO link interfaces (e.g. mld0/mld1/mld6), the parent MLD
              * (e.g. phy00-mld0) was already brought up in interface_info_handler.

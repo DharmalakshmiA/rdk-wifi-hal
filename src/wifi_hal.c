@@ -1395,29 +1395,6 @@ int get_sta_4addr_status(bool *sta_4addr)
     return json_parse_boolean(EM_CFG_FILE, "sta_4addr_mode_enabled", sta_4addr);
 }
 
-INT wifi_hal_setRadioInterworkingPayload(wifi_radio_index_t index,
-    const wifi_interworking_t *payload)
-{
-    wifi_radio_info_t *radio;
-
-    RADIO_INDEX_ASSERT(index);
-    NULL_PTR_ASSERT(payload);
-
-    radio = get_radio_by_rdk_index(index);
-    if (radio == NULL) {
-        wifi_hal_error_print("%s:%d: radio index:%d failed not find radio\n", __func__,
-            __LINE__, index);
-        return RETURN_ERR;
-    }
-
-    pthread_mutex_lock(&g_wifi_hal.hapd_lock);
-    memcpy(&radio->interworking_payload, payload, sizeof(wifi_interworking_t));
-    pthread_mutex_unlock(&g_wifi_hal.hapd_lock);
-    wifi_hal_dbg_print("%s:%d: radio:%d passpoint.enable:%d gafDisable:%d p2pDisable:%d roamingConsortiumCount:%d\n", __func__, __LINE__,
-        index, payload->passpoint.enable, payload->passpoint.gafDisable, payload->passpoint.p2pDisable,
-        payload->roamingConsortium.wifiRoamingConsortiumCount);
-    return RETURN_OK;
-}
 static void wifi_hal_private_2g_apply_failed(wifi_interface_info_t *interface, const char *step)
 {
     if (interface == NULL) {
@@ -1644,6 +1621,21 @@ INT wifi_hal_createVAP(wifi_radio_index_t index, wifi_vap_info_map_t *map)
         wifi_hal_info_print("%s:%d: vap index:%d vap_name = %s create vap\n", __func__, __LINE__,
             vap->vap_index, vap->vap_name);
 
+        // Copy the radio level interworking data passed with the VAP into the radio it maps to. The
+        // caller's pointer is only valid during this call, so it is never kept in the interface.
+        if ((vap->vap_mode == wifi_vap_mode_ap) && (vap->interworking != NULL)) {
+            wifi_radio_info_t *iw_radio = get_vap_interworking_radio(vap);
+
+            if (iw_radio == NULL) {
+                wifi_hal_error_print("%s:%d: vap:%s no radio for interworking payload\n", __func__,
+                    __LINE__, vap->vap_name);
+            } else {
+                pthread_mutex_lock(&g_wifi_hal.hapd_lock);
+                memcpy(&iw_radio->interworking_payload, vap->interworking,
+                    sizeof(wifi_interworking_t));
+                pthread_mutex_unlock(&g_wifi_hal.hapd_lock);
+            }
+        }
         interface = get_interface_by_vap_index(vap->vap_index);
         repurposed_apply = wifi_hal_is_repurposed_private_2g(vap) ||
             (interface != NULL && wifi_hal_is_repurposed_private_2g(&interface->vap_info));
@@ -1740,6 +1732,7 @@ INT wifi_hal_createVAP(wifi_radio_index_t index, wifi_vap_info_map_t *map)
 #endif //!defined(CONFIG_WIFI_EMULATOR) || !defined(CONFIG_WIFI_EMULATOR_EXT_AGENT)
         }
         memcpy((unsigned char *)&interface->vap_info, (unsigned char *)vap, sizeof(wifi_vap_info_t));
+        interface->vap_info.interworking = NULL;
 
 #ifdef QCOM_ATH12K_PORT
         char *mld_name = wifi_hal_get_mld_name_by_interface_name(interface->name);
